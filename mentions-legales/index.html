@@ -121,6 +121,37 @@ a.ph-link:hover .ph,a.ph-link:hover .pic{transform:scale(1.02)}
 .copy:hover{color:var(--text);border-color:var(--faint)}
 
 /* Les trois temps */
+/* slider des trois temps */
+.tsl{position:relative;height:calc(300svh)}
+.tsl-pin{position:sticky;top:60px;height:calc(100svh - 60px);overflow:hidden}
+.tsl-p{position:absolute;inset:0;display:flex;align-items:center;will-change:opacity}
+.tsl-g{position:absolute;z-index:0;pointer-events:none;height:auto;right:-4vw;bottom:-6vh;width:min(70vw,1100px);will-change:transform}
+.tsl-g.soigner{width:min(52vw,760px);right:2vw;bottom:-4vh}
+.tsl-g.produire{width:min(64vw,1000px);bottom:auto;top:8vh}
+.tsl-in{position:relative;z-index:1;width:100%;display:grid;gap:32px 64px;will-change:transform}
+@media (min-width:900px){.tsl-in{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end}}
+.tsl-a{display:flex;flex-direction:column;gap:20px}
+.tsl-a .xl{font-size:clamp(34px,6vw,92px)}
+.tsl-t{font-weight:600;max-width:22em}
+.tsl-c{max-width:34em}
+.tsl-b{display:flex;flex-direction:column;gap:22px}
+.tsl-l{list-style:none;margin:0;padding:0;counter-reset:t;border-top:1px solid var(--line)}
+.tsl-l li{counter-increment:t;display:flex;gap:18px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:clamp(18px,1.6vw,22px)}
+.tsl-l li::before{content:counter(t);color:var(--faint);font-size:15px;min-width:14px}
+.tsl-go{color:var(--soft);font-size:16px;text-underline-offset:5px}
+.tsl-go::after{content:' →'}
+.tsl-go:hover{color:var(--text)}
+.tsl-nav{position:absolute;z-index:2;left:0;right:0;bottom:22px;display:flex;flex-wrap:wrap;gap:6px 24px}
+.tsl-nav button{font:inherit;font-size:15px;background:none;border:0;padding:4px 0;color:var(--faint);cursor:pointer;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+.tsl-nav button:hover,.tsl-nav button[aria-current="step"]{color:var(--text)}
+.tsl-nav button[aria-current="step"]{border-bottom-color:var(--text)}
+.tsl.flat{height:auto}
+.tsl.flat .tsl-pin{position:static;height:auto;overflow:visible}
+.tsl.flat .tsl-p{position:relative;padding:56px 0;border-top:1px solid var(--line);overflow:hidden}
+.tsl.flat .tsl-g{width:90vw;right:-20vw;bottom:-10%}
+.tsl.flat .tsl-nav{display:none}
+@media (max-width:759px){.tsl{height:auto}.tsl-pin{position:static;height:auto;overflow:visible}.tsl-p{position:relative;padding:56px 0;border-top:1px solid var(--line);overflow:hidden}.tsl-nav{display:none}}
+@media (prefers-reduced-motion:reduce){.tsl{height:auto}.tsl-pin{position:static;height:auto;overflow:visible}.tsl-p{position:relative;padding:56px 0}.tsl-nav{display:none}}
 .temps{display:grid;gap:16px 40px;padding:36px 0;border-bottom:1px solid var(--line);text-decoration:none}
 @media (min-width:900px){.temps{grid-template-columns:80px minmax(0,6fr) minmax(0,5fr);padding:56px 0;align-items:start}}
 .temps .k{color:var(--faint)}
@@ -262,7 +293,7 @@ const T = (t) => ''; /* trous de contenu : rien ne s'affiche */
 const SERVICES = [
   { id:'s1', n:'1', slug:'service-imaginer-positionner', name:'Imaginer et positionner', glyph:'imaginer', gw:913, gh:399,
     thesis:`Qui prétend faire une marque sans prendre position ?`,
-    constat:`On réduit souvent le métier créatif au dessin. Il commence avant, à la source : un duo entre le contexte et l'imagination. Du concret, et des idées.`,
+    constat:`On réduit souvent le métier créatif au dessin. Il commence avant, à la source : imaginer un lien entre le contexte et la création. Du concret, et des idées.`,
     doLabel:'Ce que je fais',
     items:[
       ['Le gisement',`Des entretiens approfondis avec les associés et les experts pour extraire ce que personne d'autre ne sait. Récits, convictions, données, façons de voir le métier.`],
@@ -660,6 +691,37 @@ function heroUpdate(){
   hero.style.opacity = f; hero.style.transform = `translateY(${-48 * (1 - f)}px)`;
   logo.style.opacity = f;
 }
+/* Services : trois écrans qui se relaient au scroll, avec une pause sur chacun. */
+const smooth = (x) => x * x * (3 - 2 * x);
+function tslPos(){
+  const el = document.getElementById('tsl'); if (!el || !el.getBoundingClientRect) return null;
+  const r = el.getBoundingClientRect(), pin = el.querySelector('.tsl-pin');
+  const span = Math.max(1, r.height - pin.clientHeight), raw = Math.min(1, Math.max(0, (60 - r.top) / span)) * 2;
+  const k = Math.min(1, Math.floor(raw)), f = raw - k;
+  return { el, top: window.scrollY + r.top - 60, span, pos: k + smooth(Math.min(1, Math.max(0, (f - .28) / .44))) };
+}
+function tslUpdate(){
+  const t = tslPos(); if (!t) return;
+  const still = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || window.innerWidth < 760;
+  t.el.classList.toggle('flat', still);
+  t.el.querySelectorAll('.tsl-p').forEach(p => {
+    const d = +p.dataset.i - t.pos, a = Math.abs(d);
+    if (still){ p.style.opacity = ''; p.style.visibility = ''; p.querySelector('.tsl-in').style.transform = ''; p.querySelector('.tsl-g').style.transform = ''; return; }
+    p.style.opacity = Math.max(0, 1 - a * 2.2); p.style.visibility = a > .5 ? 'hidden' : 'visible';
+    p.querySelector('.tsl-in').style.transform = `translateY(${d * 90}px)`;
+    p.querySelector('.tsl-g').style.transform = `translate(${d * 28}vw, ${d * 6}vh) rotate(${d * -6}deg)`;
+  });
+  const cur = Math.round(t.pos);
+  t.el.querySelectorAll('[data-tsl]').forEach(b => b.setAttribute('aria-current', +b.dataset.tsl === cur ? 'step' : 'false'));
+}
+window.addEventListener('scroll', () => requestAnimationFrame(tslUpdate), { passive: true });
+window.addEventListener('resize', tslUpdate);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-tsl]'); if (!b) return;
+  const t = tslPos(); if (!t) return;
+  if (t.el.classList.contains('flat')){ t.el.querySelectorAll('.tsl-p')[+b.dataset.tsl].scrollIntoView({ behavior: 'smooth' }); return; }
+  window.scrollTo({ top: t.top + t.span * (+b.dataset.tsl) / 2, behavior: 'smooth' });
+});
 let heroTick = false;
 window.addEventListener('scroll', () => { if (heroTick) return; heroTick = true; requestAnimationFrame(() => { heroTick = false; heroUpdate(); }); }, { passive: true });
 window.addEventListener('resize', heroUpdate);
@@ -670,14 +732,26 @@ function pageServices(){
     <h1 class="xl">Soigner la source, générer le flux.</h1>
     <p class="m">L'approche Milit se résume en trois temps. On définit ensemble les fondamentaux de la marque : la source. Je donne ensuite corps à la marque avec des créations originales. Enfin, je pose les règles de production et de génération des contenus et des supports de communication.</p>
   </section>
-  <section class="wrap sec">
-    <div class="rows">
-      ${SERVICES.map(s => `<a class="temps" href="#${s.slug}">
-        <img class="tg ${s.glyph}" src="img/glyph-${s.glyph}.svg" alt="" style="--gw:${s.gw}" width="${s.gw}" height="${s.gh}">
-        <span class="l k">${s.n}</span>
-        <h2 class="l">${s.name}</h2>
-        <div class="stack" style="gap:12px"><p>${s.thesis}</p>${s.stats ? `<p class="soft tstat"><b>${s.stats[0][0]}</b> ${s.stats[0][1]}</p>` : ''}</div>
-      </a>`).join('')}
+  <section class="tsl" id="tsl" aria-label="Les trois temps">
+    <div class="tsl-pin">
+      ${SERVICES.map((s, i) => `
+      <article class="tsl-p" data-i="${i}">
+        <img class="tsl-g ${s.glyph}" src="img/glyph-${s.glyph}.svg" alt="" width="${s.gw}" height="${s.gh}">
+        <div class="wrap tsl-in">
+          <div class="tsl-a">
+            <p class="soft">${s.n} sur 3</p>
+            <h2 class="xl">${s.name}</h2>
+            <p class="m tsl-t">${s.thesis}</p>
+            <p class="tsl-c soft">${s.constat}</p>
+          </div>
+          <div class="tsl-b">
+            <ol class="tsl-l">${s.items.map(([b]) => `<li>${b}</li>`).join('')}</ol>
+            ${s.stats ? `<p class="tstat soft"><b>${s.stats[0][0]}</b> ${s.stats[0][1]}</p>` : ''}
+            <p><a class="tsl-go" href="#${s.slug}">Découvrir ce temps</a></p>
+          </div>
+        </div>
+      </article>`).join('')}
+      <nav class="wrap tsl-nav" aria-label="Aller à un temps">${SERVICES.map((s, i) => `<button type="button" data-tsl="${i}">${s.n}. ${s.name}</button>`).join('')}</nav>
     </div>
   </section>
   <section class="wrap sec">
@@ -952,6 +1026,7 @@ function afterRender(nav){
     if (a.dataset.nav === nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   heroUpdate();
+  tslUpdate();
 }
 document.addEventListener('securitypolicyviolation', (e) => {
   if (!/frame/.test(e.effectiveDirective || e.violatedDirective || '')) return;
