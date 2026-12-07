@@ -153,6 +153,12 @@ a.ph-link:hover .ph,a.ph-link:hover .pic{transform:scale(1.02)}
 .tsl.flat .tsl-nav{display:none}
 @media (max-width:759px){.tsl{height:auto}.tsl-pin{position:static;height:auto;overflow:visible}.tsl-p{position:relative;padding:56px 0;border-top:1px solid var(--line);overflow:hidden}.tsl-nav{display:none}}
 @media (prefers-reduced-motion:reduce){.tsl{height:auto}.tsl-pin{position:static;height:auto;overflow:visible}.tsl-p{position:relative;padding:56px 0}.tsl-nav{display:none}}
+/* slider des offres */
+.tsl-w{font-size:clamp(160px,26vw,420px);font-weight:600;letter-spacing:-.05em;line-height:.8;color:#1D1D1B;right:-2vw;bottom:-4vh;width:auto;white-space:nowrap}
+.off .tsl-in{align-items:center}
+.off .tsl-b{gap:16px}
+.off .tsl-l li{padding:8px 0;font-size:clamp(17px,1.4vw,20px)}
+.tsl.flat .tsl-w{font-size:40vw;right:-6vw;bottom:-2%;width:auto}
 .temps{display:grid;gap:16px 40px;padding:36px 0;border-bottom:1px solid var(--line);text-decoration:none}
 @media (min-width:900px){.temps{grid-template-columns:80px minmax(0,6fr) minmax(0,5fr);padding:56px 0;align-items:start}}
 .temps .k{color:var(--faint)}
@@ -1002,20 +1008,27 @@ function pageEco(){
     <div class="cols"><h2 class="l">Trois offres à plusieurs</h2>
       <p class="m">Des offres que je porte avec un partenaire, quand le projet demande plus qu'une paire de mains.</p></div>
   </section>
-  ${OFFERS.map(o => `
-  <section class="wrap sec">
-    <div class="cols">
-      <div class="stack" style="gap:8px"><h2 class="l">${o.name}</h2><p class="soft">${o.withLabel}<br>Collaboration depuis ${o.since}</p></div>
-      <div class="stack" style="gap:28px">
-        <p class="m">${o.thesis}</p>
-        ${film(o.film, '', o.name)}
-        <p class="measure soft">${o.text}</p>
-        ${numbered(o.items)}
-        ${o.proofs ? `<div class="tbl"><table><thead><tr><th>Newsletter</th><th>Mission</th><th>Résultat</th></tr></thead><tbody>${o.proofs.map(([n, m, r, pid]) => `<tr><td>${pid ? `<a href="#projet-${pid}">${n}</a>` : n}</td><td>${m}</td><td>${r}</td></tr>`).join('')}</tbody></table></div>` : ''}
-        ${o.frontiere ? `<p class="measure">${o.frontiere}</p>` : ''}
-      </div>
+  <section class="tsl off" id="tsl" aria-label="Les trois offres">
+    <div class="tsl-pin">
+      ${OFFERS.map((o, i) => `
+      <article class="tsl-p" data-i="${i}">
+        <span class="tsl-g tsl-w" aria-hidden="true">${o.withLabel.replace('avec ', '')}</span>
+        <div class="wrap tsl-in">
+          <div class="tsl-a">
+            <p class="soft">${o.withLabel}, collaboration depuis ${o.since}</p>
+            <h2 class="xl">${o.name}</h2>
+            <p class="m tsl-t">${o.thesis}</p>
+            <p class="tsl-c soft">${o.text}</p>
+          </div>
+          <div class="tsl-b">
+            ${film(o.film, '', o.name)}
+            <ol class="tsl-l">${o.items.map(([b]) => `<li>${b}</li>`).join('')}</ol>
+          </div>
+        </div>
+      </article>`).join('')}
+      <nav class="wrap tsl-nav" aria-label="Aller à une offre">${OFFERS.map((o, i) => `<button type="button" data-tsl="${i}">${o.name}</button>`).join('')}</nav>
     </div>
-  </section>`).join('')}
+  </section>
   ${cta()}`;
 }
 
