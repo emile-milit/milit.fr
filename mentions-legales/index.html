@@ -472,7 +472,7 @@ const PROJECTS = [
     emile:`Univers de marque, identité visuelle, ligne éditoriale, boutique en ligne et direction artistique photo`, team:[] },
 
   { id:'laseve', name:'La Sève', url:'https://substack.com/@jeremiesicsic', urlLabel:'La Sève sur Substack',
-    accroche:`Keenest voulait une newsletter. Nous avons créé un média d'auteur, et l'atelier pour le faire vivre.`,
+    accroche:`Keenest voulait une newsletter. Nous avons créé un média d'auteur, et la mécanique pour le faire vivre.`,
     fiche:{ secteur:`Média éditorial sur l'épargne, pour Keenest`, annee:'2026', collab:'Head of brand à temps partagé' },
     depart:`Keenest voulait une newsletter didactique sur l'épargne. Le risque : une newsletter de marque de plus, difficile à nourrir et vite oubliée. J'ai proposé un autre pari : un média d'auteur.`,
     steps:[
@@ -598,7 +598,7 @@ const card = (p, note) => `
   </article>`;
 const cta = (p) => `
   <section class="wrap sec">
-    <p class="m">Pas une présentation commerciale : un échange sur votre vision et ce qui mérite d'être soigné.</p>
+    <p class="m">Je vous propose un échange sur votre vision et ce qui rend votre organisation singulière.</p>
     <p><a class="big" href="#contact">Commençons par une conversation.</a></p>
     ${p && p.url ? `<p class="soft">Voir le projet en vrai : <a href="${p.url}">${p.urlLabel}</a></p>` : ''}
   </section>`;
@@ -618,7 +618,7 @@ function pageHome(){
           ${pic('home:portrait', 'Emile Londero', '', true)}
           <div class="stack">
             <p>Head of brand à temps partagé. Je travaille en direct avec les associés pour poser les fondamentaux de la marque, imaginer des dispositifs créatifs et rendre l'équipe autonome.</p>
-            <p>${SERVICES.map(sLink).join(', ')}.</p>
+            <p>${SERVICES.map((s, i) => (i + 1) + '. ' + sLink(s)).join(', ')}.</p>
           </div>
         </div>
       </div>
@@ -626,7 +626,7 @@ function pageHome(){
     </div>
   </section>
   <section class="wrap sec noms">
-    <div class="cols"><b class="xl">12 noms</b><p class="m">créés pour des marques qui les portent toujours aujourd'hui. Le nom, puis l'identité qui va avec.</p></div>
+    <div class="cols"><b class="xl">12 noms</b><p class="m">La création de nom touche aux fondamentaux d'une organisation. Ces 12 noms, créés entre 2019 et 2026, sont tous encore en place aujourd'hui.</p></div>
     <picture class="pic nat"><source type="image/avif" srcset="img/noms-crees-800.avif 800w, img/noms-crees-1600.avif 1600w, img/noms-crees-2000.avif 2000w" sizes="100vw"><source type="image/webp" srcset="img/noms-crees-800.webp 800w, img/noms-crees-1600.webp 1600w, img/noms-crees-2000.webp 2000w" sizes="100vw"><img src="img/noms-crees-1600.webp" width="2000" height="920" alt="Logotypes des 12 noms créés : Stenup, Keenest, Evera, Prim, Devaran, Aubleu, Les Convives, Wemea, Offn, Uneat, Attain, La Sève" loading="lazy" decoding="async"></picture>
   </section>
   <section class="wrap sec">
@@ -668,7 +668,7 @@ function pageServices(){
   return `
   <section class="wrap top">
     <h1 class="xl">Soigner la source, générer le flux.</h1>
-    <p class="m">Trois temps, un seul système. Je pars de la source créative, je lui donne une forme, puis je la fais produire. Chaque temps peut se prendre seul. En head of brand à temps partagé, je les tiens tous les trois dans la durée.</p>
+    <p class="m">L'approche Milit se résume en trois temps. On définit ensemble les fondamentaux de la marque : la source. Je donne ensuite corps à la marque avec des créations originales. Enfin, je pose les règles de production et de génération des contenus et des supports de communication.</p>
   </section>
   <section class="wrap sec">
     <div class="rows">
@@ -684,7 +684,7 @@ function pageServices(){
     <div class="cols">
       <h2 class="l">Head of brand à temps partagé</h2>
       <div class="stack">
-        <p class="m">Je travaille en direct avec les associés, je nourris les bibliothèques et je veille à ce que rien ne dérive. Je tiens ce rôle pour trois marques maximum.</p>
+        <p class="m">Je travaille en direct avec les associés, de façon proactive sur les enjeux de marque. Mon objectif : habiller la marque pour son futur et aider les équipes à gagner en autonomie sur la production des supports de communication.</p>
         <p class="soft">Le triptyque complet à l'œuvre : <a href="#projet-keenest">milit for Keenest</a>. Et pour les formats qui vont plus loin, <a href="#ecosysteme">l'écosystème</a>.</p>
       </div>
     </div>
@@ -753,6 +753,7 @@ function pageProjects(){
   return `
   <section class="wrap top">
     <h1 class="xl">Réalisations</h1>
+    <p class="m">Les projets emblématiques qui illustrent le mieux mon approche, et les clients que j'accompagne.</p>
     <div class="filter" role="group" aria-label="Filtrer par temps">
       <button type="button" id="f-all" data-f="" aria-pressed="${!FILTER}">Tout</button>
       ${SERVICES.map(s => `<button type="button" id="f-${s.id}" data-f="${s.id}" aria-pressed="${FILTER === s.id}">${s.name}</button>`).join('')}
@@ -829,7 +830,7 @@ function pageContact(){
   return `
   <section class="wrap top">
     <h1 class="xl">Commençons par une conversation.</h1>
-    <p class="m">Pas une présentation commerciale : un échange sur votre vision et ce qui mérite d'être soigné.</p>
+    <p class="m">Je vous propose un échange sur votre vision et ce qui rend votre organisation singulière.</p>
   </section>
   <section class="wrap sec">
     <div class="rows">
